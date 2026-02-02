@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Race Day 🏁</title>
+
+<style>
+html, body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  font-family: Arial, sans-serif;
+  background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  overflow: hidden;
+}
+
+/* Card */
+.card {
+  background: #111;
+  color: #fff;
+  padding: 25px;
+  border-radius: 18px;
+  text-align: center;
+  width: 90%;
+  max-width: 420px;
+  box-shadow: 0 0 30px rgba(255,255,255,0.15);
+  z-index: 10;
+}
+
+.card h2 {
+  font-size: 1.5rem;
+  margin-bottom: 25px;
+}
+
+.buttons {
+  display: flex;
+  gap: 20px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+button {
+  padding: 12px 22px;
+  border: none;
+  border-radius: 30px;
+  font-size: 16px;
+  cursor: pointer;
+  transition: transform 0.2s ease;
+}
+
+button:hover {
+  transform: scale(1.05);
+}
+
+#yes {
+  background: #e10600;
+  color: white;
+  box-shadow: 0 0 15px rgba(225,6,0,0.6);
+}
+
+#no {
+  background: #ccc;
+  color: black;
+}
+
+/* Celebration */
+#celebration {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.9);
+  z-index: 999;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+#celebration h1 {
+  color: #e10600;
+  font-size: 2.4rem;
+  margin-bottom: 20px;
+  text-shadow: 0 0 15px rgba(225,6,0,0.8);
+}
+
+#celebration img {
+  width: 180px;
+  border-radius: 16px;
+  animation: pop 0.5s ease forwards;
+}
+
+/* Confetti */
+.confetti {
+  position: fixed;
+  font-size: 20px;
+  animation: fall 2s linear forwards;
+}
+
+@keyframes fall {
+  to {
+    transform: translateY(100vh) rotate(360deg);
+    opacity: 0;
+  }
+}
+
+@keyframes pop {
+  from { transform: scale(0); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+
+/* Race car cursor follower */
+#car {
+  position: fixed;
+  left: 50%;
+  top: 50%;
+  font-size: 42px;
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+  z-index: 1000;
+}
+</style>
+</head>
+
+<body>
+
+<!-- Music -->
+<audio id="music" loop>
+  <source src="song.mp3" type="audio/mpeg">
+</audio>
+
+<!-- Race car -->
+<div id="car">🏎️</div>
+
+<!-- Card -->
+<div class="card" id="card">
+  <h2>Oi!! banoge meree vailentain 🏁😤</h2>
+  <div class="buttons">
+    <button id="yes">YAAAS</button>
+    <button id="no">nah</button>
+  </div>
+</div>
+
+<!-- Celebration -->
+<div id="celebration">
+  <h1>LIGHTS OUT & AWAY WE GO 🏎️🔥</h1>
+  <img src="stickerYes.jpg" alt="Race Win">
+</div>
+
+<script>
+const yesBtn = document.getElementById("yes");
+const noBtn = document.getElementById("no");
+const card = document.getElementById("card");
+const celebration = document.getElementById("celebration");
+const music = document.getElementById("music");
+const car = document.getElementById("car");
+
+/* Start music on first interaction */
+function startMusic() {
+  music.play().catch(()=>{});
+  document.body.removeEventListener("click", startMusic);
+  document.body.removeEventListener("touchstart", startMusic);
+}
+document.body.addEventListener("click", startMusic);
+document.body.addEventListener("touchstart", startMusic);
+
+/* NO button dodges */
+function dodgeNo() {
+  const maxX = window.innerWidth - noBtn.offsetWidth - 20;
+  const maxY = window.innerHeight - noBtn.offsetHeight - 20;
+  noBtn.style.position = "fixed";
+  noBtn.style.left = Math.random() * maxX + "px";
+  noBtn.style.top = Math.random() * maxY + "px";
+}
+noBtn.addEventListener("mouseover", dodgeNo);
+noBtn.addEventListener("click", dodgeNo);
+
+/* YES = race win */
+yesBtn.addEventListener("click", () => {
+  card.style.display = "none";
+  celebration.style.display = "flex";
+  raceChaos();
+  setInterval(raceChaos, 1000);
+});
+
+/* Confetti chaos */
+function raceChaos() {
+  const icons = ["🏁","🏎️","🔥","⚙️","💨"];
+  for (let i = 0; i < 30; i++) {
+    const c = document.createElement("div");
+    c.className = "confetti";
+    c.innerHTML = icons[Math.floor(Math.random()*icons.length)];
+    c.style.left = Math.random()*100 + "vw";
+    c.style.fontSize = (14 + Math.random()*22) + "px";
+    c.style.animationDuration = (1 + Math.random()*2) + "s";
+    document.body.appendChild(c);
+    setTimeout(()=>c.remove(),2000);
+  }
+}
+
+/* Cursor-following race car */
+let mouseX = window.innerWidth / 2;
+let mouseY = window.innerHeight / 2;
+let carX = mouseX;
+let carY = mouseY;
+
+document.addEventListener("mousemove", e => {
+  mouseX = e.clientX;
+  mouseY = e.clientY;
+});
+
+document.addEventListener("touchmove", e => {
+  mouseX = e.touches[0].clientX;
+  mouseY = e.touches[0].clientY;
+});
+
+function followCursor() {
+  carX += (mouseX - carX) * 0.15;
+  carY += (mouseY - carY) * 0.15;
+
+  const angle = Math.atan2(mouseY - carY, mouseX - carX) * 180 / Math.PI;
+
+  car.style.left = carX + "px";
+  car.style.top = carY + "px";
+  car.style.transform = `translate(-50%, -50%) rotate(${angle}deg)`;
+
+  requestAnimationFrame(followCursor);
+}
+followCursor();
+</script>
+
+</body>
+</html>
+
